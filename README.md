@@ -4,7 +4,7 @@
 
 Pipeline que pega os resultados do **IDEB por município** publicados pelo INEP, limpa, modela e testa os dados, e mostra tudo num painel onde dá pra comparar cada município com a média do estado e do país.
 
-🔗 **Painel online:** _em breve_
+🔗 **Painel online:** [painel-ed.streamlit.app](https://painel-ed.streamlit.app)
 
 ![Painel](docs/painel.png)
 
