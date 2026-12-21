@@ -1,11 +1,3 @@
-"""Carga: lê as planilhas do lake e grava a tabela bruta no DuckDB (schema raw).
-
-As planilhas do INEP têm algumas linhas de título antes do cabeçalho e notas
-de rodapé no final. Em vez de pular um número fixo de linhas (que muda entre
-edições), o leitor procura a linha que contém a coluna CO_MUNICIPIO.
-Todas as colunas entram como texto: a conversão de tipos acontece no dbt.
-"""
-
 from __future__ import annotations
 
 import io
@@ -23,23 +15,24 @@ COLUNA_CHAVE = "CO_MUNICIPIO"
 
 
 def ler_planilha_inep(conteudo: bytes) -> pd.DataFrame:
+    # tudo como texto, a conversão de tipos fica no dbt
     bruto = pd.read_excel(io.BytesIO(conteudo), header=None, dtype=str)
 
+    # o número de linhas de título antes do cabeçalho muda entre edições,
+    # então procuro a linha que tem CO_MUNICIPIO em vez de usar skiprows
     linha_cabecalho = None
     for i, linha in bruto.iterrows():
-        valores = {str(v).strip().upper() for v in linha.dropna()}
-        if COLUNA_CHAVE in valores:
+        if COLUNA_CHAVE in {str(v).strip().upper() for v in linha.dropna()}:
             linha_cabecalho = i
             break
     if linha_cabecalho is None:
-        raise ValueError(f"Não encontrei a coluna {COLUNA_CHAVE} na planilha.")
+        raise ValueError(f"Não achei a coluna {COLUNA_CHAVE} na planilha.")
 
-    colunas = [str(c).strip().upper() for c in bruto.iloc[linha_cabecalho]]
     df = bruto.iloc[linha_cabecalho + 1 :].copy()
-    df.columns = colunas
+    df.columns = [str(c).strip().upper() for c in bruto.iloc[linha_cabecalho]]
     df = df.loc[:, [c for c in df.columns if c and c != "NAN"]]
 
-    # Mantém só linhas de município (código IBGE de 7 dígitos); descarta notas de rodapé.
+    # só linhas com código IBGE (7 dígitos) -> tira as notas de rodapé
     codigo = df[COLUNA_CHAVE].astype("string").str.strip()
     df = df[codigo.str.fullmatch(r"\d{7}", na=False)].copy()
     df[COLUNA_CHAVE] = df[COLUNA_CHAVE].str.strip()
@@ -49,15 +42,16 @@ def ler_planilha_inep(conteudo: bytes) -> pd.DataFrame:
 def carregar(fontes: list[Fonte], lake: Lake) -> int:
     partes = []
     for fonte in fontes:
-        chaves = [k for k in lake.listar(f"bronze/{fonte.nome}/") if k.endswith((".xlsx", ".xls"))]
-        if not chaves:
-            raise FileNotFoundError(f"Nada encontrado no lake para {fonte.nome}. Rode a ingestão antes.")
-        df = ler_planilha_inep(lake.ler(chaves[-1]))
+        arquivos = [k for k in lake.listar(f"bronze/{fonte.nome}/") if k.endswith((".xlsx", ".xls"))]
+        if not arquivos:
+            raise FileNotFoundError(f"Nada no lake pra {fonte.nome}, roda o ingest antes.")
+
+        df = ler_planilha_inep(lake.ler(arquivos[-1]))
         df.insert(0, "ETAPA", fonte.etapa)
         log.info("%s: %d linhas, %d colunas", fonte.nome, len(df), df.shape[1])
         partes.append(df)
 
-    # As etapas têm colunas diferentes (ex.: séries de aprovação); concat alinha pelo nome.
+    # as etapas não têm exatamente as mesmas colunas, o concat alinha pelo nome
     tabela = pd.concat(partes, ignore_index=True).astype("string")
 
     CAMINHO_DUCKDB.parent.mkdir(parents=True, exist_ok=True)
@@ -66,5 +60,6 @@ def carregar(fontes: list[Fonte], lake: Lake) -> int:
         con.register("tabela_df", tabela)
         con.execute("create or replace table raw.ideb_municipios as select * from tabela_df")
         total = con.execute("select count(*) from raw.ideb_municipios").fetchone()[0]
-    log.info("raw.ideb_municipios: %d linhas no DuckDB (%s)", total, CAMINHO_DUCKDB)
+
+    log.info("raw.ideb_municipios: %d linhas", total)
     return total

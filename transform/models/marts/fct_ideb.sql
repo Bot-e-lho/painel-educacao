@@ -1,4 +1,4 @@
--- Tabela fato. Granularidade: um município, uma rede, uma etapa, um ano de divulgação.
+-- grão: município x rede x etapa x ano
 
 with base as (
 

@@ -1,5 +1,3 @@
-"""Ingestão: baixa os arquivos do INEP e guarda do jeito que vieram (camada bronze)."""
-
 from __future__ import annotations
 
 import io
@@ -16,52 +14,49 @@ from .storage import Lake
 log = logging.getLogger(__name__)
 
 TENTATIVAS = 3
-TIMEOUT_SEGUNDOS = 120
+TIMEOUT = 120
 
 
 def baixar(url: str) -> bytes:
-    """Baixa um arquivo da internet ou lê um caminho local (usado pela amostra)."""
+    # a amostra usa caminho local em vez de url
     if not url.startswith(("http://", "https://")):
         return (RAIZ / url).read_bytes()
 
     for tentativa in range(1, TENTATIVAS + 1):
         try:
-            resposta = requests.get(url, timeout=TIMEOUT_SEGUNDOS)
-            resposta.raise_for_status()
-            return resposta.content
+            resp = requests.get(url, timeout=TIMEOUT)
+            resp.raise_for_status()
+            return resp.content
         except requests.RequestException as erro:
             if tentativa == TENTATIVAS:
                 raise RuntimeError(
-                    f"Não consegui baixar {url} depois de {TENTATIVAS} tentativas. "
-                    "Confira se o link em config/fontes.yml ainda é o mesmo do site do INEP."
+                    f"Falha ao baixar {url}. Confere se o link em config/fontes.yml ainda é o do INEP."
                 ) from erro
-            espera = 5 * tentativa
-            log.warning("Falha ao baixar (%s). Nova tentativa em %ss.", erro, espera)
-            time.sleep(espera)
-    raise AssertionError("inalcançável")
+            log.warning("erro no download (%s), tentando de novo em %ss", erro, 5 * tentativa)
+            time.sleep(5 * tentativa)
+    raise AssertionError("não deveria chegar aqui")
 
 
 def extrair_planilha(conteudo_zip: bytes) -> tuple[str, bytes]:
-    """Devolve (nome, bytes) da planilha .xlsx de dentro do zip do INEP."""
     with zipfile.ZipFile(io.BytesIO(conteudo_zip)) as zf:
         planilhas = [n for n in zf.namelist() if n.lower().endswith((".xlsx", ".xls"))]
         if not planilhas:
-            raise ValueError(f"Nenhuma planilha dentro do zip. Arquivos: {zf.namelist()}")
-        nome = planilhas[0]
-        return Path(nome).name, zf.read(nome)
+            raise ValueError(f"Nenhuma planilha no zip: {zf.namelist()}")
+        return Path(planilhas[0]).name, zf.read(planilhas[0])
 
 
 def ingerir(fontes: list[Fonte], lake: Lake) -> list[str]:
-    """Baixa cada fonte e salva o zip original e a planilha extraída no lake."""
     chaves = []
     for fonte in fontes:
-        log.info("Baixando %s", fonte.nome)
+        log.info("baixando %s", fonte.nome)
         conteudo = baixar(fonte.url)
+
+        # guarda o zip original também, pra poder reprocessar sem baixar de novo
         lake.salvar(f"bronze/{fonte.nome}/original.zip", conteudo)
 
-        nome_planilha, planilha = extrair_planilha(conteudo)
-        chave = f"bronze/{fonte.nome}/{nome_planilha}"
+        nome, planilha = extrair_planilha(conteudo)
+        chave = f"bronze/{fonte.nome}/{nome}"
         lake.salvar(chave, planilha)
         chaves.append(chave)
-        log.info("  salvo em %s (%.1f MB)", chave, len(planilha) / 1e6)
+        log.info("  -> %s (%.1f MB)", chave, len(planilha) / 1e6)
     return chaves

@@ -1,9 +1,4 @@
-"""DAG do Airflow: roda o pipeline do painel do IDEB uma vez por mês.
-
-Cada etapa é uma task separada, então dá para ver no Airflow onde algo falhou
-e reexecutar só aquela parte. O código das etapas fica em pipeline/, o mesmo
-que você roda na linha de comando e que o GitHub Actions usa.
-"""
+# mesmas etapas do pipeline/run.py, uma task por etapa
 
 from __future__ import annotations
 
@@ -27,7 +22,7 @@ with DAG(
     catchup=False,
     tags=["educacao", "dbt"],
     default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
-    params={"amostra": Param(True, type="boolean", description="Usar a amostra fictícia em vez do INEP")},
+    params={"amostra": Param(True, type="boolean")},
 ) as dag:
 
     def etapa(nome: str) -> BashOperator:

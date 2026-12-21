@@ -3,9 +3,7 @@ version: 2
 sources:
   - name: raw
     schema: raw
-    description: Dados como vieram das planilhas do INEP, todas as colunas em texto.
+    description: Planilhas do INEP como vieram, tudo em texto.
     tables:
       - name: ideb_municipios
-        description: >
-          Uma linha por município, rede e etapa, com a série histórica em colunas
-          (VL_OBSERVADO_2005, VL_OBSERVADO_2007, ...). Carregada por pipeline/load.py.
+        description: Uma linha por município/rede/etapa, série histórica em colunas.

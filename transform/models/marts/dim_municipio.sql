@@ -1,5 +1,3 @@
--- Uma linha por município. O primeiro dígito do código IBGE indica a região.
-
 with municipios as (
 
     select
@@ -18,4 +16,4 @@ select
     r.nome_regiao
 from municipios m
 left join {{ ref('regioes') }} r
-    on r.codigo_regiao = cast(left(m.co_municipio, 1) as integer)
+    on r.codigo_regiao = cast(left(m.co_municipio, 1) as integer)  -- 1º dígito do IBGE = região

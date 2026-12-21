@@ -1,6 +1,4 @@
-# Amostra FICTÍCIA no mesmo formato das planilhas do INEP.
-# Serve para testar o pipeline sem internet e para rodar o CI.
-# Gere os arquivos com:  python scripts/gerar_amostra.py
+# amostra fictícia (gerar com: python scripts/gerar_amostra.py)
 
 fontes:
   - nome: ideb_municipios_anos_iniciais

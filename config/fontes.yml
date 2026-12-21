@@ -1,12 +1,6 @@
-# Arquivos oficiais de resultados do IDEB por município (INEP).
-#
-# ANTES DE RODAR: confira os links na página oficial do INEP
-#   https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados
-# Clique com o botão direito no link de cada planilha de "Municípios", copie o endereço
-# e cole no campo `url` abaixo. O INEP às vezes muda o caminho entre uma edição e outra.
-#
-# Cada arquivo traz a série histórica completa (2005 até a edição mais recente),
-# então basta baixar a divulgação mais nova.
+# IDEB por município - INEP
+# links: https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados
+# cada arquivo já tem a série toda (2005 em diante)
 
 fontes:
   - nome: ideb_municipios_anos_iniciais

@@ -1,5 +1,5 @@
--- Transforma a série histórica, que vem em colunas (uma por ano e métrica),
--- em linhas: município x rede x etapa x ano, com uma coluna por métrica.
+-- a planilha vem com uma coluna por ano/métrica (VL_OBSERVADO_2005, ...)
+-- aqui vira uma linha por município x rede x etapa x ano
 
 with origem as (
 
@@ -7,7 +7,7 @@ with origem as (
 
 ),
 
--- 1. Colunas -> linhas. Pega só as métricas usadas no painel.
+-- colunas -> linhas
 empilhado as (
 
     unpivot origem
@@ -16,8 +16,7 @@ empilhado as (
 
 ),
 
--- 2. Separa métrica e ano e converte o texto para número.
---    O INEP usa vírgula decimal em parte dos arquivos e "-"/"ND" para ausente.
+-- vírgula decimal e "-"/"ND" -> try_cast resolve (vira null)
 tipado as (
 
     select
@@ -33,7 +32,6 @@ tipado as (
 
 ),
 
--- 3. Uma coluna por métrica.
 pivotado as (
 
     select
@@ -54,8 +52,7 @@ pivotado as (
 
 select
     *,
-    -- A rede "pública" já é a soma de estadual + municipal (+ federal); fica marcada para não somar em dobro.
+    -- pública = estadual + municipal, não somar junto
     rede = 'pública' as eh_agregado_publico
 from pivotado
--- Remove anos sem nenhum indicador (ex.: metas de anos sem divulgação).
 where coalesce(ideb, nota_media_padronizada, indicador_rendimento, meta) is not null

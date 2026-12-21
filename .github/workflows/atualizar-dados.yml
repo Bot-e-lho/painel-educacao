@@ -1,6 +1,4 @@
-# Atualização mensal com os dados reais do INEP.
-# Baixa, transforma, testa e, se os números mudaram, faz commit dos Parquet
-# em data/marts. O Streamlit Cloud detecta o commit e o painel se atualiza sozinho.
+# roda todo mês com os dados do INEP e commita os parquet se mudaram
 name: Atualizar dados do INEP
 
 on:
@@ -22,19 +20,19 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Instalar dependências
+      - name: Dependências
         run: pip install -r requirements.txt
 
-      - name: Rodar o pipeline com os dados do INEP
+      - name: Pipeline
         run: python -m pipeline.run all
 
-      - name: Salvar os dados novos no repositório
+      - name: Commit dos dados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/marts
           if git diff --cached --quiet; then
-            echo "Nenhum dado novo."
+            echo "sem mudanças"
           else
             git commit -m "dados: atualização mensal do IDEB"
             git push

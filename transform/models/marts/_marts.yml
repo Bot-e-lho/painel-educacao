@@ -2,12 +2,9 @@ version: 2
 
 models:
   - name: fct_ideb
-    description: >
-      Fato do IDEB. Granularidade: município x rede x etapa x ano.
-      Não some a rede "pública" com estadual/municipal: ela já é o agregado das duas.
+    description: "IDEB por município x rede x etapa x ano. A rede pública já é estadual + municipal."
     columns:
       - name: id_ideb
-        description: Chave da linha (hash de município, rede, etapa e ano).
         data_tests: [unique, not_null]
       - name: co_municipio
         data_tests:
@@ -29,9 +26,9 @@ models:
                 to: ref('dim_etapa')
                 field: etapa
       - name: ideb
-        description: IDEB observado (0 a 10). Nulo quando o INEP não divulgou.
+        description: IDEB observado, nulo quando não divulgado.
       - name: meta
-        description: Meta projetada pelo INEP para o ano (existe só de 2007 a 2021).
+        description: Meta do INEP (só 2007 a 2021).
 
   - name: dim_municipio
     columns:

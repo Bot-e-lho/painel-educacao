@@ -1,9 +1,8 @@
-# Painel no Power BI
+# Power BI
 
-O arquivo `painel_ideb.pbix` desta pasta lê os mesmos arquivos Parquet de `data/marts`
-que o painel em Streamlit. O passo a passo para montá-lo está no `GUIA.md`, etapa 9.
+Mesmo painel do Streamlit, lendo os Parquet de `data/marts`.
 
-## Medidas DAX usadas
+## Medidas
 
 ```dax
 IDEB médio = AVERAGE ( fct_ideb[ideb] )
@@ -23,5 +22,4 @@ VAR UltimoAno = CALCULATE ( MAX ( fct_ideb[ano] ), NOT ISBLANK ( fct_ideb[ideb] 
 RETURN CALCULATE ( [IDEB médio], fct_ideb[ano] = UltimoAno )
 ```
 
-Cuidado: a rede "pública" já é a soma de estadual e municipal. Nos visuais, filtre
-uma rede por vez para não contar o mesmo aluno duas vezes.
+Obs: filtrar uma rede por vez, a pública já inclui estadual + municipal.

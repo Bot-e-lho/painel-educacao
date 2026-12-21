@@ -1,9 +1,4 @@
-"""Painel do IDEB por município.
-
-Rodar localmente:  streamlit run dashboard/app.py
-Lê os arquivos Parquet de data/marts (gerados por python -m pipeline.run all).
-"""
-
+# streamlit run dashboard/app.py
 from __future__ import annotations
 
 import json
@@ -36,7 +31,7 @@ def carregar() -> tuple[pd.DataFrame, dict]:
 
 
 if not (PASTA_MARTS / "fct_ideb.parquet").exists():
-    st.error("Não encontrei os dados. Rode antes:  python -m pipeline.run all")
+    st.error("Sem dados ainda. Roda antes: python -m pipeline.run all")
     st.stop()
 
 dados, metadados = carregar()
@@ -47,9 +42,8 @@ st.caption(
     "Fonte: INEP. Dados tratados por um pipeline com dbt e DuckDB."
 )
 if metadados.get("origem") == "amostra":
-    st.warning("Estes números são de uma amostra fictícia usada para testes, não do INEP.")
+    st.warning("Amostra fictícia de teste, esses números não são do INEP.")
 
-# ---------------- Filtros ----------------
 with st.sidebar:
     st.header("Filtros")
     etapas = dados.drop_duplicates("etapa").sort_values("ordem")
@@ -71,7 +65,7 @@ with st.sidebar:
 serie = filtrado[(filtrado["sg_uf"] == uf) & (filtrado["no_municipio"] == municipio)].sort_values("ano")
 com_ideb = serie.dropna(subset=["ideb"])
 
-# ---------------- Indicadores ----------------
+# --- indicadores ---
 st.subheader(f"{municipio} ({uf}) · {nome_etapa.split(' (')[0]} · rede {rede}")
 
 if com_ideb.empty:
@@ -80,7 +74,7 @@ else:
     ultimo = com_ideb.iloc[-1]
     ultima_meta = serie.dropna(subset=["meta"]).tail(1)
     c1, c2, c3, c4 = st.columns(4)
-    variacao = ultimo["variacao_edicao_anterior"]
+    variacao = ultimo["variacao_edicao_anterior"]  # nulo na primeira edição
     c1.metric(
         f"IDEB {int(ultimo['ano'])}",
         f"{ultimo['ideb']:.1f}",
@@ -100,7 +94,6 @@ else:
             situacao = " (atingida)" if m["atingiu_meta"] else " (não atingida)"
         c4.metric(f"Meta {int(m['ano'])}{situacao}", f"{m['meta']:.1f}")
 
-    # ---------------- Evolução ----------------
     st.markdown("#### Evolução")
     media_uf = (
         filtrado[filtrado["sg_uf"] == uf].groupby("ano", as_index=False)["ideb"].mean()
@@ -118,6 +111,7 @@ else:
     )
     grafico = pd.concat([proprio, media_uf, media_br, meta], ignore_index=True)
 
+    # cores iguais às do portfólio
     ordem = [municipio, f"Média dos municípios de {uf}", "Média dos municípios do Brasil", "Meta do município"]
     linhas = (
         alt.Chart(grafico)
@@ -138,7 +132,7 @@ else:
     st.altair_chart(linhas, use_container_width=True)
     st.caption("As médias são simples entre municípios e não substituem o IDEB oficial da UF ou do Brasil.")
 
-# ---------------- Ranking ----------------
+# --- ranking ---
 st.markdown(f"#### Ranking dos municípios de {uf}")
 ano_recente = int(filtrado.dropna(subset=["ideb"])["ano"].max())
 ranking = (

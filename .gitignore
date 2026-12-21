@@ -29,3 +29,6 @@ webserver_config.py
 Thumbs.db
 .env
 transform/.user.yml
+
+# anotações locais
+GUIA.md

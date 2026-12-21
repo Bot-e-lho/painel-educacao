@@ -1,5 +1,3 @@
-"""Testes do leitor das planilhas do INEP."""
-
 import io
 
 import pytest

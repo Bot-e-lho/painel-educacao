@@ -1,10 +1,5 @@
-"""Gera uma amostra FICTÍCIA no mesmo formato das planilhas de IDEB do INEP.
-
-Os números são inventados. A amostra existe só para testar o pipeline sem
-internet e para o CI do GitHub Actions. Não use para nenhuma análise.
-
-Uso:  python scripts/gerar_amostra.py
-"""
+"""Amostra fictícia no formato das planilhas do INEP, pra testar sem internet e no CI.
+Os números são inventados."""
 
 from __future__ import annotations
 
@@ -42,7 +37,6 @@ ETAPAS = {
 
 
 def br(numero: float, casas: int = 1) -> str:
-    """Formata com vírgula decimal, como em parte das planilhas do INEP."""
     return f"{numero:.{casas}f}".replace(".", ",")
 
 
@@ -51,10 +45,10 @@ def gerar_planilha(etapa: str, cfg: dict, rng: random.Random) -> bytes:
     ws = wb.active
     ws.title = "Municípios"
 
-    # Linhas de título antes do cabeçalho, como nos arquivos reais.
+    # títulos antes do cabeçalho, igual aos arquivos reais
     ws.append(["Ministério da Educação"])
     ws.append(["Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira"])
-    ws.append([f"Índice de Desenvolvimento da Educação Básica - IDEB - {etapa} (AMOSTRA FICTÍCIA)"])
+    ws.append([f"Índice de Desenvolvimento da Educação Básica - IDEB - {etapa} (amostra)"])
     for _ in range(6):
         ws.append([])
 
@@ -68,11 +62,11 @@ def gerar_planilha(etapa: str, cfg: dict, rng: random.Random) -> bytes:
     for uf, codigo, nome in MUNICIPIOS:
         for rede in cfg["redes"]:
             if rede == "Municipal" and etapa != "anos_iniciais" and rng.random() < 0.3:
-                continue  # nem todo município tem rede municipal nessa etapa
+                continue
             nivel = cfg["base"] + rng.uniform(-0.8, 0.8)
             linha = [uf, codigo, nome, rede]
             for i, _ano in enumerate(ANOS):
-                if rng.random() < 0.05:  # dados ausentes aparecem como "-" ou "ND"
+                if rng.random() < 0.05:  # ausente: "-" ou "ND"
                     linha += ["-", "-", "-", "-", "-", rng.choice(["-", "ND"])]
                     continue
                 aprov = min(99.9, 78 + i * 1.6 + rng.uniform(-3, 3))
@@ -86,7 +80,7 @@ def gerar_planilha(etapa: str, cfg: dict, rng: random.Random) -> bytes:
             ws.append(linha)
 
     ws.append([])
-    ws.append(["Fonte: AMOSTRA FICTÍCIA gerada por scripts/gerar_amostra.py"])
+    ws.append(["Fonte: amostra fictícia"])
     ws.append(["Notas: (-) sem média no Saeb; (ND) não divulgado."])
 
     buffer = io.BytesIO()

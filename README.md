@@ -1,87 +1,103 @@
-# Painel da educação brasileira
+# 📊 Painel da educação brasileira
 
-Pipeline de dados que baixa os resultados do **IDEB por município** publicados pelo INEP,
-trata e testa os dados com **dbt** e **DuckDB**, e alimenta um painel em **Streamlit**
-(e uma versão em **Power BI**). Roda sozinho uma vez por mês pelo GitHub Actions.
+![CI](https://github.com/Bot-e-lho/painel-educacao/actions/workflows/ci.yml/badge.svg)
 
-**Painel:** _link do Streamlit aqui_
+Pipeline que pega os resultados do **IDEB por município** publicados pelo INEP, limpa, modela e testa os dados, e mostra tudo num painel onde dá pra comparar cada município com a média do estado e do país.
 
-![Painel](docs/painel.png)
+🔗 **Painel online:** _em breve_
 
-## O problema
+<!-- ![Painel](docs/painel.png) -->
 
-Os dados do INEP são abertos, mas chegam em planilhas grandes, com linhas de título,
-notas de rodapé, vírgula decimal, "-" e "ND" para valores ausentes, e a série histórica
-espalhada em dezenas de colunas (uma por ano). Antes de responder qualquer pergunta,
-alguém precisa limpar tudo isso. Este projeto automatiza esse trabalho e deixa os
-indicadores prontos para leitura.
+---
 
-## Arquitetura
+## Por que esse projeto
+
+Os dados do INEP são abertos, mas não são fáceis de usar. Cada planilha tem linhas de título antes do cabeçalho (e a quantidade muda de uma edição pra outra), notas de rodapé no final, vírgula como decimal, `-` e `ND` no lugar de valores ausentes, e a série histórica inteira espalhada em colunas, uma por ano.
+
+Queria um pipeline que resolvesse isso de forma automática e confiável, e que rodasse sozinho todo mês.
+
+## Como funciona
 
 ```mermaid
 flowchart LR
-    A[INEP<br/>planilhas .xlsx] -->|ingest| B[(Data lake<br/>bronze<br/>pasta local ou MinIO/S3)]
-    B -->|load| C[(DuckDB<br/>schema raw)]
-    C -->|dbt build| D[staging<br/>texto → tipos, colunas → linhas]
-    D --> E[marts<br/>fato + dimensões + testes]
+    A[INEP<br/>planilhas] -->|ingest| B[(lake<br/>bronze)]
+    B -->|load| C[(DuckDB<br/>raw)]
+    C -->|dbt| D[staging]
+    D --> E[marts<br/>+ testes]
     E -->|export| F[Parquet]
     F --> G[Streamlit]
     F --> H[Power BI]
 ```
 
-Orquestração: **Airflow** (local, em Docker) e **GitHub Actions** (execução mensal em produção).
+1. **ingest:** baixa os arquivos e guarda o zip original no lake (pasta local ou MinIO, que usa a mesma API do S3)
+2. **load:** encontra o cabeçalho de cada planilha e carrega tudo como texto no DuckDB
+3. **transform:** o dbt converte os tipos, transforma as colunas de ano em linhas e monta o modelo final
+4. **export:** salva as tabelas em Parquet, que é o que o painel e o Power BI leem
+
+O mesmo comando roda localmente, no CI, no Airflow e no GitHub Actions (que atualiza os dados todo dia 5).
+
+![Linhagem do dbt](docs/lineage.png)
 
 ## Modelo de dados
 
-Modelagem dimensional (Star Schema).
+Star schema, com uma tabela fato e três dimensões:
 
-| Tabela | Granularidade | Conteúdo |
+| Tabela | Uma linha por | O que tem |
 |---|---|---|
-| `fct_ideb` | município × rede × etapa × ano | IDEB, nota padronizada, rendimento, meta, se atingiu a meta, variação desde a edição anterior |
-| `dim_municipio` | município | nome, UF, região |
+| `fct_ideb` | município × rede × etapa × ano | IDEB, nota padronizada, rendimento, meta, se atingiu a meta e variação desde a edição anterior |
+| `dim_municipio` | município | nome, UF e região |
 | `dim_rede` | rede | estadual, municipal, pública |
 | `dim_etapa` | etapa | anos iniciais, anos finais, ensino médio |
 
 ## Qualidade dos dados
 
-O `dbt build` roda 21 testes a cada execução e o pipeline para se algum falhar:
-chaves únicas e não nulas, integridade entre fato e dimensões, valores aceitos para
-etapa e rede, e um teste que garante que todos os indicadores estão na escala oficial
-(IDEB de 0 a 10, rendimento de 0 a 1). O CI roda o pipeline completo com uma amostra a cada push.
+São 21 testes no dbt (chaves únicas, integridade entre fato e dimensões, valores aceitos e um teste que confere se os indicadores estão na escala certa). Se algum falha, o pipeline para antes de exportar, então dado quebrado não chega no painel.
 
-## Decisões
+O CI roda o pipeline inteiro com uma amostra fictícia a cada push.
 
-- **DuckDB em vez de um banco em servidor:** os dados cabem num arquivo, as consultas são rápidas e o custo é zero.
-- **O leitor procura o cabeçalho** em vez de pular um número fixo de linhas, porque o layout das planilhas muda entre edições.
-- **Tudo entra como texto na camada raw** e a conversão de tipos fica no dbt, onde é testada e documentada.
-- **A rede "pública" fica marcada** (`eh_agregado_publico`), porque ela já soma estadual e municipal e não pode ser somada de novo.
+## Algumas decisões
 
-## Como rodar
+- **DuckDB** em vez de um banco num servidor: os dados cabem num arquivo, é rápido pra análise e não tem custo.
+- **Procurar o cabeçalho pelo nome da coluna**, e não pular um número fixo de linhas, porque o layout muda entre edições.
+- **Tudo entra como texto** e a conversão acontece no dbt, onde dá pra testar.
+- A rede **pública** já é a soma de estadual e municipal. Deixei isso marcado no modelo pra ninguém somar de novo e contar em dobro.
+
+## Rodando localmente
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+python -m venv .venv
+source .venv/bin/activate        # windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-python scripts/gerar_amostra.py          # amostra fictícia, sem internet
-python -m pipeline.run all --amostra     # ou "all" para os dados reais do INEP
+python scripts/gerar_amostra.py
+python -m pipeline.run all --amostra     # sem --amostra usa os dados do INEP
 streamlit run dashboard/app.py
 ```
 
-Ambiente com Airflow e MinIO: `docker compose up -d --build`.
+Com Airflow e MinIO:
+
+```bash
+cp .env.example .env    # e troque a senha
+docker compose up -d --build
+```
+
+Airflow em `localhost:8080` e MinIO em `localhost:9001`.
 
 ## Estrutura
 
 ```
-pipeline/        ingestão, carga e exportação (Python)
-transform/       projeto dbt: staging, marts, seeds e testes
-dashboard/       painel em Streamlit
-airflow/dags/    DAG mensal do Airflow
-powerbi/         painel em Power BI e medidas DAX
-config/          URLs das fontes
-tests/           testes do Python (pytest)
-.github/         CI e atualização mensal
+pipeline/      ingestão, carga e exportação
+transform/     projeto dbt (staging, marts, seeds, testes)
+dashboard/     painel em Streamlit
+airflow/       DAG mensal
+powerbi/       versão em Power BI
+tests/         testes do Python
 ```
 
-## Fonte
+## Stack
 
-INEP, resultados do IDEB por município. Dados públicos.
+Python · SQL · dbt · DuckDB · Airflow · MinIO · Streamlit · Power BI · Docker · GitHub Actions
+
+---
+
+Dados: [INEP, resultados do IDEB](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados)
