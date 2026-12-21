@@ -18,16 +18,6 @@ Queria um pipeline que resolvesse isso de forma automática e confiável, e que 
 
 ## Como funciona
 
-```mermaid
-flowchart LR
-    A[INEP<br/>planilhas] -->|ingest| B[(lake<br/>bronze)]
-    B -->|load| C[(DuckDB<br/>raw)]
-    C -->|dbt| D[staging]
-    D --> E[marts<br/>+ testes]
-    E -->|export| F[Parquet]
-    F --> G[Streamlit]
-```
-
 1. **ingest:** baixa os arquivos e guarda o zip original no lake (pasta local ou MinIO, que usa a mesma API do S3)
 2. **load:** encontra o cabeçalho de cada planilha e carrega tudo como texto no DuckDB
 3. **transform:** o dbt converte os tipos, transforma as colunas de ano em linhas e monta o modelo final
