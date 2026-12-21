@@ -5,12 +5,12 @@
 fontes:
   - nome: ideb_municipios_anos_iniciais
     etapa: anos_iniciais
-    url: https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_municipios_2023.zip
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_municipios_2025.zip
 
   - nome: ideb_municipios_anos_finais
     etapa: anos_finais
-    url: https://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_municipios_2023.zip
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_municipios_2025.zip
 
   - nome: ideb_municipios_ensino_medio
     etapa: ensino_medio
-    url: https://download.inep.gov.br/ideb/resultados/divulgacao_ensino_medio_municipios_2023.zip
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_ensino_medio_municipios_2025.zip
