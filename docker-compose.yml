@@ -3,7 +3,9 @@
 
 services:
   minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    # a MinIO tirou as imagens oficiais do Docker Hub em 2026, essa é a build gratuita da Chainguard
+    image: cgr.dev/chainguard/minio:latest
+    user: "0"  # a imagem roda como 65532 e não consegue escrever no volume novo
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
