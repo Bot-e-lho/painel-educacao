@@ -7,9 +7,14 @@ import zipfile
 from pathlib import Path
 
 import requests
+import truststore
 
 from .config import RAIZ, Fonte
 from .storage import Lake
+
+# o servidor do INEP n?o manda a cadeia completa do certificado e o certifi n?o valida;
+# assim o python usa os certificados do sistema operacional
+truststore.inject_into_ssl()
 
 log = logging.getLogger(__name__)
 
@@ -55,8 +60,10 @@ def ingerir(fontes: list[Fonte], lake: Lake) -> list[str]:
         lake.salvar(f"bronze/{fonte.nome}/original.zip", conteudo)
 
         nome, planilha = extrair_planilha(conteudo)
-        chave = f"bronze/{fonte.nome}/{nome}"
+        # nome fixo, sen?o a planilha da amostra e a do INEP ficam na mesma pasta
+        # e o load acabava lendo a errada
+        chave = f"bronze/{fonte.nome}/planilha.xlsx"
         lake.salvar(chave, planilha)
         chaves.append(chave)
-        log.info("  -> %s (%.1f MB)", chave, len(planilha) / 1e6)
+        log.info("  -> %s (%s, %.1f MB)", chave, nome, len(planilha) / 1e6)
     return chaves

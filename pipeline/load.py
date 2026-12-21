@@ -42,11 +42,11 @@ def ler_planilha_inep(conteudo: bytes) -> pd.DataFrame:
 def carregar(fontes: list[Fonte], lake: Lake) -> int:
     partes = []
     for fonte in fontes:
-        arquivos = [k for k in lake.listar(f"bronze/{fonte.nome}/") if k.endswith((".xlsx", ".xls"))]
-        if not arquivos:
+        chave = f"bronze/{fonte.nome}/planilha.xlsx"
+        if chave not in lake.listar(f"bronze/{fonte.nome}/"):
             raise FileNotFoundError(f"Nada no lake pra {fonte.nome}, roda o ingest antes.")
 
-        df = ler_planilha_inep(lake.ler(arquivos[-1]))
+        df = ler_planilha_inep(lake.ler(chave))
         df.insert(0, "ETAPA", fonte.etapa)
         log.info("%s: %d linhas, %d colunas", fonte.nome, len(df), df.shape[1])
         partes.append(df)

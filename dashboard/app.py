@@ -129,7 +129,7 @@ else:
         )
         .properties(height=340)
     )
-    st.altair_chart(linhas, use_container_width=True)
+    st.altair_chart(linhas, width="stretch")
     st.caption("As médias são simples entre municípios e não substituem o IDEB oficial da UF ou do Brasil.")
 
 # --- ranking ---
@@ -150,7 +150,7 @@ ranking = (
 st.dataframe(
     ranking,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
         f"IDEB {ano_recente}": st.column_config.NumberColumn(format="%.1f"),
         "Variação": st.column_config.NumberColumn(format="%+.1f"),
