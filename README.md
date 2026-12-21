@@ -6,7 +6,7 @@ Pipeline que pega os resultados do **IDEB por município** publicados pelo INEP,
 
 🔗 **Painel online:** _em breve_
 
-<!-- ![Painel](docs/painel.png) -->
+![Painel](docs/painel.png)
 
 ---
 
