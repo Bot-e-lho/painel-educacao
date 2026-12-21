@@ -26,13 +26,12 @@ flowchart LR
     D --> E[marts<br/>+ testes]
     E -->|export| F[Parquet]
     F --> G[Streamlit]
-    F --> H[Power BI]
 ```
 
 1. **ingest:** baixa os arquivos e guarda o zip original no lake (pasta local ou MinIO, que usa a mesma API do S3)
 2. **load:** encontra o cabeçalho de cada planilha e carrega tudo como texto no DuckDB
 3. **transform:** o dbt converte os tipos, transforma as colunas de ano em linhas e monta o modelo final
-4. **export:** salva as tabelas em Parquet, que é o que o painel e o Power BI leem
+4. **export:** salva as tabelas em Parquet, que é o que o painel lê
 
 O mesmo comando roda localmente, no CI, no Airflow e no GitHub Actions (que atualiza os dados todo dia 5).
 
@@ -90,13 +89,12 @@ pipeline/      ingestão, carga e exportação
 transform/     projeto dbt (staging, marts, seeds, testes)
 dashboard/     painel em Streamlit
 airflow/       DAG mensal
-powerbi/       versão em Power BI
 tests/         testes do Python
 ```
 
 ## Stack
 
-Python · SQL · dbt · DuckDB · Airflow · MinIO · Streamlit · Power BI · Docker · GitHub Actions
+Python · SQL · dbt · DuckDB · Airflow · MinIO · Streamlit · Docker · GitHub Actions
 
 ---
 
