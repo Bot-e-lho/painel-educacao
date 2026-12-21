@@ -1,0 +1,31 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Dados brutos e banco local (são gerados pelo pipeline)
+lake/
+amostra/
+data/*.duckdb
+data/*.duckdb.wal
+
+# dbt
+transform/target/
+transform/logs/
+transform/dbt_packages/
+logs/
+
+# Airflow local
+airflow/logs/
+airflow.cfg
+airflow.db
+standalone_admin_password.txt
+webserver_config.py
+
+# Sistema
+.DS_Store
+Thumbs.db
+.env
+transform/.user.yml

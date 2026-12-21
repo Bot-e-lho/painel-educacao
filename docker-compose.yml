@@ -1,0 +1,44 @@
+# Ambiente local completo: MinIO (S3 local, o "data lake") + Airflow.
+# Subir:   docker compose up -d --build
+# Parar:   docker compose down
+#
+# MinIO  -> http://localhost:9001  (usuário minioadmin / senha minioadmin)
+# Airflow -> http://localhost:8080 (usuário admin; senha no comando do GUIA.md)
+
+services:
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio-dados:/data
+
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/projeto/airflow/dags
+      PROJETO_DIR: /opt/projeto
+      PROJETO_PYTHON: /opt/airflow/venv-projeto/bin/python
+      LAKE_S3_ENDPOINT: http://minio:9000
+      LAKE_BUCKET: lake
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+    volumes:
+      - ./:/opt/projeto
+    depends_on:
+      - minio
+
+volumes:
+  minio-dados:

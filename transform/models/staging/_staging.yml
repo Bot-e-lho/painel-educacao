@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_ideb_municipios
+    description: IDEB em formato longo, tipado, uma linha por município x rede x etapa x ano.
+    columns:
+      - name: co_municipio
+        description: Código IBGE do município (7 dígitos).
+        data_tests: [not_null]
+      - name: rede
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["estadual", "municipal", "pública", "federal", "privada", "total"]
+              config:
+                severity: warn
+      - name: etapa
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["anos_iniciais", "anos_finais", "ensino_medio"]
+      - name: ano
+        data_tests: [not_null]

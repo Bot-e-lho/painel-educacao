@@ -1,0 +1,22 @@
+# Arquivos oficiais de resultados do IDEB por município (INEP).
+#
+# ANTES DE RODAR: confira os links na página oficial do INEP
+#   https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados
+# Clique com o botão direito no link de cada planilha de "Municípios", copie o endereço
+# e cole no campo `url` abaixo. O INEP às vezes muda o caminho entre uma edição e outra.
+#
+# Cada arquivo traz a série histórica completa (2005 até a edição mais recente),
+# então basta baixar a divulgação mais nova.
+
+fontes:
+  - nome: ideb_municipios_anos_iniciais
+    etapa: anos_iniciais
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_municipios_2023.zip
+
+  - nome: ideb_municipios_anos_finais
+    etapa: anos_finais
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_municipios_2023.zip
+
+  - nome: ideb_municipios_ensino_medio
+    etapa: ensino_medio
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_ensino_medio_municipios_2023.zip

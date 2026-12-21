@@ -1,0 +1,15 @@
+[project]
+name = "painel-educacao"
+version = "1.0.0"
+description = "Pipeline e painel do IDEB por município (INEP)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["transform"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

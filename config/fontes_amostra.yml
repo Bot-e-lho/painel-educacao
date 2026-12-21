@@ -1,0 +1,16 @@
+# Amostra FICTÍCIA no mesmo formato das planilhas do INEP.
+# Serve para testar o pipeline sem internet e para rodar o CI.
+# Gere os arquivos com:  python scripts/gerar_amostra.py
+
+fontes:
+  - nome: ideb_municipios_anos_iniciais
+    etapa: anos_iniciais
+    url: amostra/divulgacao_anos_iniciais_municipios.zip
+
+  - nome: ideb_municipios_anos_finais
+    etapa: anos_finais
+    url: amostra/divulgacao_anos_finais_municipios.zip
+
+  - nome: ideb_municipios_ensino_medio
+    etapa: ensino_medio
+    url: amostra/divulgacao_ensino_medio_municipios.zip

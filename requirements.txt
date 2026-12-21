@@ -1,0 +1,17 @@
+# Pipeline e transformação
+duckdb==2.0.1
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+pandas==3.1.2
+pyarrow==26.0.1
+openpyxl==3.1.5
+requests==2.34.2
+boto3==1.45.0
+PyYAML==6.0.5
+
+# Painel
+streamlit==1.68.0
+
+# Qualidade
+pytest==9.2.0
+ruff==0.17.7

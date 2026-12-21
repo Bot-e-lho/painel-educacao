@@ -1,0 +1,36 @@
+# Roda a cada push e pull request: lint, testes do Python e o pipeline
+# completo com a amostra (incluindo todos os testes do dbt).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Testes do Python
+        run: pytest -q
+
+      - name: Pipeline completo com a amostra
+        env:
+          DUCKDB_PATH: /tmp/warehouse_ci.duckdb
+        run: |
+          python scripts/gerar_amostra.py
+          python -m pipeline.run ingest --amostra
+          python -m pipeline.run load --amostra
+          python -m pipeline.run transform --amostra

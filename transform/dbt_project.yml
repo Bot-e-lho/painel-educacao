@@ -1,0 +1,25 @@
+name: painel_educacao
+version: "1.0.0"
+profile: painel_educacao
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  painel_educacao:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  painel_educacao:
+    +schema: marts
+
+flags:
+  send_anonymous_usage_stats: false

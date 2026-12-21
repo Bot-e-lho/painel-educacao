@@ -1,0 +1,8 @@
+painel_educacao:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # O pipeline passa o caminho certo em DUCKDB_PATH; o padrão funciona rodando da raiz do projeto.
+      path: "{{ env_var('DUCKDB_PATH', 'data/warehouse.duckdb') }}"
+      threads: 4
